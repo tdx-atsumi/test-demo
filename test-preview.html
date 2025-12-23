@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZeroCodePreview - Test</title>
+
+    <!-- 共通CSS（リセットCSS含む） -->
+    <link rel="stylesheet" href="./css/common.css" />
+    <!-- ZeroCode UI CSS（CMS/Editor/Preview用） -->
+    <link rel="stylesheet" href="./dist/style.css" />
+    <!-- ページ専用CSS -->
+    <link rel="stylesheet" href="./css/page.css" />
+    <!-- サンプルデータ用CSS -->
+    <link rel="stylesheet" href="./css/sample.css" />
+  </head>
+  <body>
+    <div class="l-header l-header--preview">
+      <h1>ZeroCodePreview - プレビュー専用テスト</h1>
+      <p>表示専用コンポーネント（編集機能なし）</p>
+    </div>
+
+    <div class="l-container">
+      <div id="app"></div>
+    </div>
+
+    <div class="l-footer l-footer--preview">
+      <h1>ZeroCodePreview - プレビュー専用テスト</h1>
+      <p>表示専用コンポーネント（編集機能なし）</p>
+    </div>
+
+    <!-- 共通JavaScript -->
+    <script src="./js/common.js"></script>
+    <!-- メインスクリプト -->
+    <script type="module" src="./dist/zerocode.es.js"></script>
+
+    <script type="module">
+      import { createApp } from 'vue';
+      import { ZeroCodePreview } from './dist/zerocode.es.js';
+
+      // サンプルデータを読み込む
+      const data = ZeroCodeCommon.StorageManager.loadData();
+      if (data.page.length === 0) {
+        ZeroCodeCommon.StorageManager.saveSampleData();
+        const loadedData = ZeroCodeCommon.StorageManager.loadData();
+        Object.assign(data, loadedData);
+      }
+
+      // ZeroCodeData形式に変換
+      const cmsData = {
+        page: data.page || [],
+        parts: {
+          common: data.typesCommon || [],
+          individual: data.typesIndividual || []
+        },
+        images: {
+          common: data.imagesCommon || [],
+          individual: data.imagesIndividual || []
+        }
+      };
+
+      // Vueアプリケーションを作成
+      const app = createApp(ZeroCodePreview, {
+        cmsData: cmsData,
+        allowDynamicContentInteraction: true
+      });
+
+      app.mount('#app');
+
+      // コンテンツ更新イベントを発火（動的コンテンツ用フック）
+      setTimeout(() => {
+        const event = new CustomEvent('cms-content-updated');
+        window.dispatchEvent(event);
+        if (typeof jQuery !== 'undefined') {
+          jQuery(document).trigger('cms-content-updated');
+        }
+      }, 100);
+    </script>
+  </body>
+</html>

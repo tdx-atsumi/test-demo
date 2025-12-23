@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZeroCode.js - ドキュメント</title>
+
+    <!-- 共通CSS（リセットCSS含む） -->
+    <link rel="stylesheet" href="./css/common.css" />
+    <!-- サイト共通CSS（ヘッダー・フッター） -->
+    <link rel="stylesheet" href="./css/site-common.css" />
+    <!-- ページ専用CSS -->
+    <link rel="stylesheet" href="./css/docs.css" />
+  </head>
+  <body>
+    <!-- ヘッダー（共通） -->
+    <div id="header-placeholder"></div>
+
+    <div class="docs-container">
+      <!-- サイドバー -->
+      <aside class="docs-sidebar">
+        <div class="docs-nav-section">
+          <div class="docs-nav-title">フロントエンド</div>
+          <div class="docs-nav-links">
+            <a href="#quickstart" class="docs-nav-link">クイックスタート</a>
+            <a href="#installation" class="docs-nav-link">インストール</a>
+            <a href="#basic-usage" class="docs-nav-link">基本的な使用例</a>
+            <a href="#shadow-dom" class="docs-nav-link">Shadow DOM</a>
+            <a href="#template-syntax" class="docs-nav-link">テンプレート記法</a>
+            <a href="#editing-modes" class="docs-nav-link">編集モード</a>
+            <a href="#parts-management" class="docs-nav-link">パーツ管理</a>
+            <a href="#images-management" class="docs-nav-link">画像管理</a>
+            <a href="#configuration" class="docs-nav-link">設定オプション</a>
+            <a href="#api-reference" class="docs-nav-link">APIリファレンス</a>
+            <a href="#events" class="docs-nav-link">イベント</a>
+            <a href="#methods" class="docs-nav-link">メソッド</a>
+          </div>
+        </div>
+
+        <div class="docs-nav-section">
+          <div class="docs-nav-title">バックエンド</div>
+          <div class="docs-nav-links">
+            <a href="#data-structure" class="docs-nav-link">データ構造</a>
+            <a href="#database-design" class="docs-nav-link">データベース構成</a>
+            <a href="#save-request" class="docs-nav-link">保存リクエスト</a>
+            <a href="#security" class="docs-nav-link">セキュリティ</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- メインコンテンツ -->
+      <main class="docs-content">
+        <h1>はじめに</h1>
+        <p>
+          ZeroCode.jsは、フレームワーク非依存のWeb
+          ComponentsベースのCMSエディターライブラリです。Vue.jsで実装されており、カスタムHTMLテンプレート構文を使用して動的なコンテンツ管理を提供します。
+        </p>
+
+        <h2 id="quickstart">クイックスタート</h2>
+        <p>ZeroCode.jsをすぐに使い始めるための基本的な手順です。</p>
+
+        <h3 id="installation">インストール</h3>
+        <pre><code>npm install zerocode</code></pre>
+
+        <h3 id="basic-usage">基本的な使用例</h3>
+        <p>HTMLでの基本的な使用例：</p>
+        <pre><code>&lt;zcode-cms id="cms" locale="ja"&gt;
+  &lt;link slot="css" rel="stylesheet" href="/css/common.css" /&gt;
+  &lt;script slot="script" src="/js/accordion.js"&gt;&lt;/script&gt;
+&lt;/zcode-cms&gt;
+
+&lt;script type="module"&gt;
+  import 'zerocode';
+  const cms = document.getElementById('cms');
+  cms.setAttribute('page', JSON.stringify([]));
+  cms.setAttribute('parts-common', JSON.stringify([]));
+  cms.setAttribute('parts-individual', JSON.stringify([]));
+&lt;/script&gt;</code></pre>
+
+        <p>エンジニア用管理画面（ZeroCodeEditor）の使用例：</p>
+        <pre><code>&lt;zcode-editor id="editor" locale="ja"&gt;
+  &lt;link slot="css" rel="stylesheet" href="/css/common.css" /&gt;
+  &lt;script slot="script" src="/js/accordion.js"&gt;&lt;/script&gt;
+&lt;/zcode-editor&gt;</code></pre>
+
+        <h2 id="shadow-dom">Shadow DOM</h2>
+        <p>
+          ZeroCode.jsは、デフォルトでShadow
+          DOMを使用してCSS/JSを完全に分離します。これにより、呼び出し側のCSSやJavaScriptとの競合を防ぎ、副作用のない安全な統合を実現します。
+        </p>
+
+        <h3>Shadow DOMの利点</h3>
+        <ul>
+          <li>
+            <strong>CSS分離</strong>: ZeroCode.jsのスタイルが呼び出し側のCSSに影響を与えません
+          </li>
+          <li>
+            <strong>JavaScript分離</strong>: Shadow
+            DOM内のスクリプトが外部のJavaScriptと競合しません
+          </li>
+          <li><strong>セキュリティ</strong>: 外部からのスタイルやスクリプトの干渉を防ぎます</li>
+        </ul>
+
+        <h3>Shadow DOMの無効化</h3>
+        <p>
+          <code>use-shadow-dom="false"</code>属性を指定することで、Shadow DOMを無効化できます（Light
+          DOMモード）。
+        </p>
+        <pre><code>&lt;zcode-cms id="cms" locale="ja" use-shadow-dom="false"&gt;
+  &lt;link slot="css" rel="stylesheet" href="/css/common.css" /&gt;
+&lt;/zcode-cms&gt;</code></pre>
+
+        <div class="docs-info">
+          <p>
+            <strong>注意:</strong> Shadow
+            DOMを無効化すると、CSSやJavaScriptの競合が発生する可能性があります。通常はShadow
+            DOMを使用することを推奨します。
+          </p>
+        </div>
+
+        <h3>Shadow DOM内でのjQuery使用</h3>
+        <p>
+          ZeroCode.jsは、Shadow
+          DOM内でjQueryを使用する場合に自動的に拡張を行います。これにより、Shadow
+          DOM内の要素に対してjQueryのセレクターやイベントハンドラーが正常に動作します。
+        </p>
+
+        <h2 id="template-syntax">テンプレート記法</h2>
+        <p>ZeroCode.jsでは、カスタムHTMLテンプレート構文を使用して動的なコンテンツを定義します。</p>
+
+        <h3>フィールド記法</h3>
+
+        <h4>テキストフィールド</h4>
+        <pre><code>{$fieldName:defaultValue}</code></pre>
+        <p>単一行のテキスト入力フィールドとして表示されます。</p>
+        <pre><code>&lt;h1&gt;{$title:タイトル}&lt;/h1&gt;</code></pre>
+
+        <h4>テキストエリアフィールド</h4>
+        <pre><code>{$fieldName:defaultValue:textarea}</code></pre>
+        <p>複数行のテキスト入力フィールドとして表示されます。</p>
+        <pre><code>&lt;p&gt;{$description:説明文:textarea}&lt;/p&gt;</code></pre>
+
+        <h4>リッチテキストフィールド</h4>
+        <pre><code>{$fieldName:defaultValue:rich}</code></pre>
+        <p>
+          リッチテキストエディター（TipTap）として表示されます。HTMLタグを含むテキストを編集できます。
+        </p>
+        <pre><code>&lt;div&gt;{$content:本文:rich}&lt;/div&gt;</code></pre>
+
+        <h4>画像フィールド</h4>
+        <pre><code>{$fieldName:defaultValue:image}</code></pre>
+        <p>画像選択フィールドとして表示されます。画像管理から画像を選択できます。</p>
+        <pre><code>&lt;img src="{$image:default.jpg:image}" alt="画像" /&gt;</code></pre>
+
+        <h4>グループ化されたフィールド</h4>
+        <p>フィールド名にドット（<code>.</code>）を使用して、フィールドをグループ化できます。</p>
+        <pre><code>{$fieldName.groupName:defaultValue}</code></pre>
+        <p>例：</p>
+        <pre><code>&lt;div&gt;
+  &lt;h2&gt;{$hero.title:ヒーロータイトル}&lt;/h2&gt;
+  &lt;p&gt;{$hero.description:ヒーロー説明}&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+        <p>
+          グループ化されたフィールドは、編集パネルでグループとして表示され、整理された編集が可能です。
+        </p>
+
+        <h3>選択肢記法</h3>
+
+        <h4>ラジオボタン（単一選択）</h4>
+        <pre><code>($fieldName:option1|option2|option3)</code></pre>
+        <p>パイプ（<code>|</code>）で区切られたオプションから1つを選択します。</p>
+        <pre><code>&lt;div&gt;($color:red|blue|green)&lt;/div&gt;</code></pre>
+
+        <h4>チェックボックス（複数選択）</h4>
+        <pre><code>($fieldName:option1,option2,option3)</code></pre>
+        <p>カンマ（<code>,</code>）で区切られたオプションから複数を選択できます。</p>
+        <pre><code>&lt;div&gt;($tags:tag1,tag2,tag3)&lt;/div&gt;</code></pre>
+
+        <h4>セレクトボックス（単一選択）</h4>
+        <pre><code>($fieldName@:option1|option2|option3)</code></pre>
+        <p>
+          アットマーク（<code>@</code>）とパイプ（<code>|</code>）で区切られたオプションから1つを選択します。
+        </p>
+        <pre><code>&lt;div&gt;($size@:S|M|L)&lt;/div&gt;</code></pre>
+
+        <h4>セレクトボックス（複数選択）</h4>
+        <pre><code>($fieldName@:option1,option2,option3)</code></pre>
+        <p>
+          アットマーク（<code>@</code>）とカンマ（<code>,</code>）で区切られたオプションから複数を選択できます。
+        </p>
+        <pre><code>&lt;div&gt;($categories@:cat1,cat2,cat3)&lt;/div&gt;</code></pre>
+
+        <h3>条件分岐</h3>
+        <pre><code>&lt;element z-if="{$fieldName}"&gt;
+  &lt;!-- 条件が真の場合に表示 --&gt;
+&lt;/element&gt;</code></pre>
+        <p>フィールドの値が真（truthy）の場合にのみ要素を表示します。</p>
+        <pre><code>&lt;div z-if="{$showContent}"&gt;
+  &lt;p&gt;コンテンツが表示されます&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+
+        <h3>スロット（ネスト構造）</h3>
+        <pre><code>&lt;element z-slot="slotName"&gt;
+  &lt;!-- スロットコンテンツ --&gt;
+&lt;/element&gt;</code></pre>
+        <p>スロットを使用して、パーツ内に他のパーツをネストできます。</p>
+        <pre><code>&lt;div class="features"&gt;
+  &lt;div z-slot="items"&gt;
+    &lt;!-- ここに子パーツが追加されます --&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+        <h4>スロットの制限</h4>
+        <p>
+          <code>PartData</code
+          >の<code>slots</code>プロパティで<code>allowedParts</code>を指定することで、スロットに追加可能なパーツを制限できます。
+        </p>
+        <pre><code>{
+  "id": "feature-list",
+  "title": "機能一覧",
+  "body": "&lt;div z-slot=\"items\"&gt;&lt;/div&gt;",
+  "slots": {
+    "items": {
+      "allowedParts": ["feature-item-1", "feature-item-2"]
+    }
+  }
+}</code></pre>
+
+        <div class="docs-warning">
+          <p>
+            <strong>セキュリティ注意:</strong>
+            テンプレート構文で属性値にユーザー入力を設定する場合、基本的なエスケープ処理とURL検証が適用されますが、<strong
+              >サーバー側での検証を必ず実装してください。</strong
+            >
+          </p>
+        </div>
+
+        <h2 id="editing-modes">編集モード</h2>
+        <p>ZeroCode.jsでは、4つの編集モードが利用できます。</p>
+
+        <h3>edit（編集モード）</h3>
+        <p>既存のコンポーネントを編集するモードです。</p>
+        <ul>
+          <li>コンポーネントのフィールドを編集</li>
+          <li>親要素への移動（「親要素を選択」ボタン）</li>
+          <li>同じパーツをクリックした場合はパネルを閉じる</li>
+        </ul>
+
+        <h3>add（追加モード）</h3>
+        <p>新しいコンポーネントを追加するモードです。</p>
+        <ul>
+          <li>パーツタイプを選択して追加</li>
+          <li>既存コンポーネントをコピーして追加（表示側で選択したパーツをコピー）</li>
+          <li>追加位置の選択（前に追加/後に追加）</li>
+          <li>親要素への移動（「親要素を選択」ボタン）</li>
+          <li>パーツ追加を続けるオプション</li>
+        </ul>
+
+        <h3>delete（削除モード）</h3>
+        <p>コンポーネントを削除するモードです。</p>
+        <ul>
+          <li>削除確認</li>
+          <li>親要素への移動（「親要素を選択」ボタン）</li>
+        </ul>
+
+        <h3>reorder（並べ替えモード）</h3>
+        <p>コンポーネントの順序を変更するモードです。</p>
+        <ul>
+          <li>移動元を選択</li>
+          <li>移動先をクリックして並べ替え</li>
+          <li>親要素への移動（「親要素を選択」ボタン）</li>
+        </ul>
+
+        <h3>親要素選択</h3>
+        <p>各編集モードで使用可能な親要素選択機能です。</p>
+        <ul>
+          <li>「親要素を選択」ボタンで親要素に移動</li>
+          <li>親要素がない場合はボタンが非表示になる</li>
+          <li>移動時に自動的にスクロールして移動先を表示</li>
+        </ul>
+
+        <h2 id="parts-management">パーツ管理</h2>
+        <p>パーツ管理は、<code>zcode-editor</code>でのみ利用可能な機能です。</p>
+
+        <h3>タイプとパーツ</h3>
+        <ul>
+          <li><strong>タイプ（Type）</strong>: パーツのグループ。複数のパーツを含む</li>
+          <li><strong>パーツ（Part）</strong>: 実際のコンポーネントテンプレート</li>
+        </ul>
+
+        <h3>共通パーツと個別パーツ</h3>
+        <ul>
+          <li><strong>共通パーツ</strong>: すべてのページで使用可能なパーツ</li>
+          <li><strong>個別パーツ</strong>: 特定のページでのみ使用可能なパーツ</li>
+        </ul>
+
+        <h3>パーツ管理機能</h3>
+        <ul>
+          <li>タイプの作成・編集・削除</li>
+          <li>パーツの作成・編集・削除</li>
+          <li>タイプ間の並べ替え</li>
+          <li>パーツのプレビュー表示</li>
+          <li>Monaco Editorによるコード編集</li>
+          <li>テンプレート記法の予測変換（オプション）</li>
+        </ul>
+
+        <h3>パーツテンプレートの構造</h3>
+        <pre><code>{
+  "id": "part-id",
+  "title": "パーツタイトル",
+  "description": "パーツの説明",
+  "body": "&lt;div&gt;{$title:タイトル}&lt;/div&gt;",
+  "slots": {
+    "slotName": {
+      "allowedParts": ["part-id-1", "part-id-2"]
+    }
+  },
+  "slotOnly": false
+}</code></pre>
+
+        <h2 id="images-management">画像管理</h2>
+        <p>画像管理は、<code>zcode-editor</code>でのみ利用可能な機能です。</p>
+
+        <h3>画像管理機能</h3>
+        <ul>
+          <li>画像のアップロード</li>
+          <li>画像の編集（ID、名前、URL）</li>
+          <li>画像の削除</li>
+          <li>共通画像と個別画像の管理</li>
+        </ul>
+
+        <h3>画像データ構造</h3>
+        <pre><code>interface ImageData {
+  id: string;
+  name: string;
+  url: string;
+  mimeType?: string;
+  needsUpload?: boolean;
+}</code></pre>
+
+        <h4>mimeType</h4>
+        <p>
+          画像のMIMEタイプ（例: <code>image/jpeg</code>,
+          <code>image/png</code>）。base64画像の場合に設定されます。
+        </p>
+
+        <h4>needsUpload</h4>
+        <p>
+          <code>true</code
+          >の場合、バックエンドで画像のアップロード処理が必要です。通常、base64画像は<code
+            >needsUpload: true</code
+          >として保存されます。
+        </p>
+
+        <h3>画像選択モーダル</h3>
+        <p>編集パネルから画像を選択する際に表示されるモーダルです。</p>
+        <ul>
+          <li>共通画像と個別画像の切り替え</li>
+          <li>画像のプレビュー表示</li>
+          <li>画像の追加・削除</li>
+        </ul>
+
+        <h2 id="configuration">設定オプション</h2>
+        <p>ZeroCode.jsでは、<code>config</code>属性で初期設定を指定できます。</p>
+
+        <h3>設定の構造</h3>
+        <p>設定は<code>cms</code>と<code>dev</code>の2つのカテゴリに分離されています。</p>
+        <pre><code>{
+  "cms": {
+    "allowDynamicContentInteraction": false,
+    "devRightPadding": false,
+    "enableContextMenu": false
+  },
+  "dev": {
+    "showDataViewer": false,
+    "enableTemplateSuggestions": false
+  }
+}</code></pre>
+
+        <h3>設定の優先順位</h3>
+        <ol>
+          <li><strong>localStorage</strong>: ユーザーが変更した設定（最優先）</li>
+          <li><strong>config属性</strong>: 初期設定として指定された値</li>
+          <li><strong>デフォルト値</strong>: 全て<code>false</code></li>
+        </ol>
+
+        <h3>CMS設定（cms）</h3>
+        <p><code>zcode-cms</code>と<code>zcode-editor</code>の両方で共有される設定です。</p>
+
+        <h4>allowDynamicContentInteraction</h4>
+        <p>デフォルト: <code>false</code></p>
+        <p>アコーディオン、タブ、モーダル、リンクなどの動的コンテンツの動作を有効/無効にします。</p>
+        <p>設定パネルでは「ページの動作を有効にする」として表示されます。</p>
+
+        <h4>devRightPadding</h4>
+        <p>デフォルト: <code>false</code></p>
+        <p>編集パネル表示時にコンテンツの右余白を追加します。</p>
+        <p>設定パネルでは「編集パネル分の余白をつける」として表示されます。</p>
+
+        <h4>enableContextMenu</h4>
+        <p>デフォルト: <code>false</code></p>
+        <p>右クリックメニューを有効にします。</p>
+        <p>設定パネルでは「右クリックメニューを有効にする」として表示されます。</p>
+
+        <h3>Dev設定（dev）</h3>
+        <p><code>zcode-editor</code>専用の設定です。</p>
+
+        <h4>showDataViewer</h4>
+        <p>デフォルト: <code>false</code></p>
+        <p>データビューアを表示します。</p>
+        <p>設定パネルでは「データビューアを表示」として表示されます。</p>
+
+        <h4>enableTemplateSuggestions</h4>
+        <p>デフォルト: <code>false</code></p>
+        <p>テンプレート記法の予測変換を有効にします。</p>
+        <p>パーツ管理パネルのエディタで使用されます。</p>
+
+        <h3>設定の使用例</h3>
+        <pre><code>&lt;zcode-cms
+  config='{"cms": {"allowDynamicContentInteraction": true, "devRightPadding": true, "enableContextMenu": true}}'
+&gt;&lt;/zcode-cms&gt;
+
+&lt;zcode-editor
+  config='{"cms": {"allowDynamicContentInteraction": true}, "dev": {"showDataViewer": true}}'
+&gt;&lt;/zcode-editor&gt;</code></pre>
+
+        <p>または、JavaScript変数で指定することもできます：</p>
+        <pre><code>const cmsConfig = {
+  cms: {
+    allowDynamicContentInteraction: true,
+    devRightPadding: true,
+    enableContextMenu: true
+  }
+};
+
+const cmsElement = document.getElementById('cms');
+cmsElement.setAttribute('config', JSON.stringify(cmsConfig));</code></pre>
+
+        <h2 id="api-reference">APIリファレンス</h2>
+
+        <h3>zcode-cms</h3>
+        <p>ユーザー向け管理画面のWebコンポーネント。</p>
+
+        <h4>属性</h4>
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>属性名</th>
+              <th>型</th>
+              <th>説明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>locale</code></td>
+              <td>string</td>
+              <td>ロケール設定（デフォルト: 'ja'）</td>
+            </tr>
+            <tr>
+              <td><code>page</code></td>
+              <td>string</td>
+              <td>ページデータ（JSON文字列）</td>
+            </tr>
+            <tr>
+              <td><code>parts-common</code></td>
+              <td>string</td>
+              <td>共通パーツデータ（JSON文字列）</td>
+            </tr>
+            <tr>
+              <td><code>parts-individual</code></td>
+              <td>string</td>
+              <td>個別パーツデータ（JSON文字列）</td>
+            </tr>
+            <tr>
+              <td><code>images-common</code></td>
+              <td>string</td>
+              <td>共通画像データ（JSON文字列）</td>
+            </tr>
+            <tr>
+              <td><code>images-individual</code></td>
+              <td>string</td>
+              <td>個別画像データ（JSON文字列）</td>
+            </tr>
+            <tr>
+              <td><code>config</code></td>
+              <td>string</td>
+              <td>初期設定データ（JSON文字列）</td>
+            </tr>
+            <tr>
+              <td><code>use-shadow-dom</code></td>
+              <td>string</td>
+              <td>Shadow DOMを使用するか（'true' | 'false'、デフォルト: 'true'）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>スロット</h4>
+        <ul>
+          <li><code>css</code>: CSSファイルを指定</li>
+          <li><code>script</code>: JavaScriptファイルを指定</li>
+        </ul>
+
+        <h3>zcode-editor</h3>
+        <p>エンジニア・デザイナー向け管理画面のWebコンポーネント。</p>
+        <p>ZeroCodeCMSの機能に加えて、パーツ管理・画像管理・データビューアが利用できます。</p>
+
+        <h4>属性</h4>
+        <p><code>zcode-cms</code>の属性に加えて、以下の属性が利用できます：</p>
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>属性名</th>
+              <th>型</th>
+              <th>説明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>enable-parts-manager</code></td>
+              <td>string</td>
+              <td>パーツ管理を有効にするか（デフォルト: 'true'）</td>
+            </tr>
+            <tr>
+              <td><code>enable-images-manager</code></td>
+              <td>string</td>
+              <td>画像管理を有効にするか（デフォルト: 'true'）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>renderToHtml()</h3>
+        <p>サーバーサイドレンダリング用のHTML文字列生成関数。</p>
+        <pre><code>import { renderToHtml } from 'zerocode';
+
+const html = renderToHtml(data, {
+  enableEditorAttributes: false
+});</code></pre>
+
+        <h4>パラメータ</h4>
+        <ul>
+          <li><code>data</code>: ZeroCodeData形式のデータ</li>
+          <li>
+            <code>options.enableEditorAttributes</code>: 編集用属性を有効にするか（デフォルト:
+            <code>false</code>）
+          </li>
+        </ul>
+
+        <h4>戻り値</h4>
+        <p>生成されたHTML文字列</p>
+
+        <h2 id="events">イベント</h2>
+
+        <h3>save-request</h3>
+        <p>データ保存リクエストが発火されたときに発火します。</p>
+        <pre><code>cms.addEventListener('save-request', (event) => {
+  const { target, source, data } = event.detail;
+  // target: 'page' | 'parts-common' | 'parts-individual' | 'images-common' | 'images-individual'
+  // source: 'cms' | 'editor'
+  // data: 保存対象のデータ
+});</code></pre>
+
+        <h4>event.detail</h4>
+        <ul>
+          <li>
+            <code>target</code>: 保存対象（<code>'page'</code>, <code>'parts-common'</code>,
+            <code>'parts-individual'</code>, <code>'images-common'</code>,
+            <code>'images-individual'</code>）
+          </li>
+          <li><code>source</code>: 送信元（<code>'cms'</code> または <code>'editor'</code>）</li>
+          <li><code>data</code>: 保存対象のデータ</li>
+        </ul>
+
+        <h3>change</h3>
+        <p>データが変更されたときに発火します。</p>
+        <pre><code>cms.addEventListener('change', (event) => {
+  const { data } = event.detail;
+  // data: 変更後のデータ
+});</code></pre>
+
+        <h3>zcode-dom-updated</h3>
+        <p>DOMが更新されたときに発火します。動的コンテンツの初期化などに使用できます。</p>
+        <pre><code>window.addEventListener('zcode-dom-updated', () => {
+  // DOM更新後の処理
+  initializeAccordion();
+});</code></pre>
+
+        <h2 id="methods">メソッド</h2>
+
+        <h3>getData(path?: string)</h3>
+        <p>データを取得します。</p>
+        <pre><code>const cms = document.getElementById('cms');
+
+// 全体のデータを取得
+const allData = cms.getData();
+
+// 特定のパスのデータを取得
+const pageData = cms.getData('page');
+const firstComponent = cms.getData('page.0');
+const title = cms.getData('page.0.title');</code></pre>
+
+        <h4>パラメータ</h4>
+        <ul>
+          <li>
+            <code>path</code>（オプション）: データのパス（例: <code>'page'</code>,
+            <code>'page.0'</code>, <code>'page.0.title'</code>）
+          </li>
+        </ul>
+
+        <h4>戻り値</h4>
+        <p>指定したパスのデータ。パスが指定されていない場合は全体のデータを返します。</p>
+
+        <h3>setData(path: string | object, value?: any)</h3>
+        <p>データを設定します。</p>
+        <pre><code>const cms = document.getElementById('cms');
+
+// パスを指定して値を設定
+cms.setData('page.0.title', '新しいタイトル');
+
+// オブジェクト全体を設定
+cms.setData({
+  page: [...],
+  parts: {
+    common: [...],
+    individual: [...]
+  }
+});</code></pre>
+
+        <div class="docs-warning">
+          <p>
+            <strong>セキュリティ注意:</strong>
+            このメソッドはクライアント側から任意のデータを設定できます。開発者ツールからも呼び出し可能です。<strong
+              >サーバー側での検証を必ず実装してください。</strong
+            >
+          </p>
+        </div>
+
+        <h4>パラメータ</h4>
+        <ul>
+          <li>
+            <code>path</code>:
+            データのパス（文字列の場合）またはデータオブジェクト全体（オブジェクトの場合）
+          </li>
+          <li><code>value</code>（オプション）: 設定する値（<code>path</code>が文字列の場合）</li>
+        </ul>
+
+        <h3>allowDynamicContentInteraction（プロパティ）</h3>
+        <p>動的コンテンツの動作を有効/無効にします（getter/setter）。</p>
+        <pre><code>const cms = document.getElementById('cms');
+
+// 値を取得
+const isEnabled = cms.allowDynamicContentInteraction;
+
+// 値を設定
+cms.allowDynamicContentInteraction = true;</code></pre>
+
+        <h2 id="data-structure">データ構造</h2>
+        <p>ZeroCode.jsで使用するデータ構造の説明です。</p>
+
+        <h3>ZeroCodeData</h3>
+        <pre><code>interface ZeroCodeData {
+  page: ComponentData[];
+  parts: {
+    common: TypeData[];
+    individual: TypeData[];
+  };
+  images: {
+    common: ImageData[];
+    individual: ImageData[];
+  };
+}</code></pre>
+
+        <h3>ComponentData</h3>
+        <pre><code>interface ComponentData {
+  id: string;
+  part_id: string;
+  [key: string]: any;
+  slots?: Record&lt;string, ComponentData[] | SlotConfig&gt;;
+}</code></pre>
+        <ul>
+          <li><code>id</code>: コンポーネントの一意のID</li>
+          <li><code>part_id</code>: パーツID（タイトル変更時も紐付けが維持される）</li>
+          <li>
+            <code>[key: string]: any</code>:
+            フィールドの値（テンプレート記法で定義されたフィールド）
+          </li>
+          <li><code>slots</code>: スロットの子コンポーネント</li>
+        </ul>
+
+        <h3>SlotConfig</h3>
+        <pre><code>interface SlotConfig {
+  allowedParts?: string[];
+  children?: ComponentData[];
+}</code></pre>
+        <ul>
+          <li><code>allowedParts</code>: 許可されるパーツIDの配列</li>
+          <li>
+            <code>children</code>:
+            子コンポーネントの配列（<code>ComponentData[]</code>としても使用可能）
+          </li>
+        </ul>
+
+        <h3>TypeData</h3>
+        <pre><code>interface TypeData {
+  id: string;
+  type: string;
+  description: string;
+  parts: PartData[];
+}</code></pre>
+        <ul>
+          <li><code>id</code>: タイプID（タイプ変更時も紐付けが維持される）</li>
+          <li><code>type</code>: タイプ名</li>
+          <li><code>description</code>: タイプの説明</li>
+          <li><code>parts</code>: パーツの配列</li>
+        </ul>
+
+        <h3>PartData</h3>
+        <pre><code>interface PartData {
+  id: string;
+  title: string;
+  description: string;
+  body: string;
+  slots?: Record&lt;string, { allowedParts?: string[] }&gt;;
+  slotOnly?: boolean;
+}</code></pre>
+        <ul>
+          <li><code>id</code>: パーツID（タイトル変更時も紐付けが維持される）</li>
+          <li><code>title</code>: パーツタイトル</li>
+          <li><code>description</code>: パーツの説明</li>
+          <li><code>body</code>: パーツのテンプレート（HTML文字列）</li>
+          <li><code>slots</code>: スロットの設定</li>
+          <li><code>slotOnly</code>: スロット専用パーツかどうか</li>
+        </ul>
+
+        <h3>ImageData</h3>
+        <pre><code>interface ImageData {
+  id: string;
+  name: string;
+  url: string;
+  mimeType?: string;
+  needsUpload?: boolean;
+}</code></pre>
+        <ul>
+          <li><code>id</code>: 画像の一意のID</li>
+          <li><code>name</code>: 画像名</li>
+          <li>
+            <code>url</code>: 画像のURL（base64データの場合は<code>data:image/...</code>形式）
+          </li>
+          <li>
+            <code>mimeType</code>: MIMEタイプ（例: <code>image/jpeg</code>, <code>image/png</code>）
+          </li>
+          <li>
+            <code>needsUpload</code>:
+            アップロードが必要かどうか（<code>true</code>の場合、バックエンドでアップロード処理が必要）
+          </li>
+        </ul>
+
+        <h2 id="database-design">データベース構成</h2>
+        <p>ZeroCode.jsのデータをRDBで管理する場合の推奨データベース設計です。</p>
+
+        <h3>テーブル構成</h3>
+        <p>以下の3つのテーブルで構成されます：</p>
+        <ul>
+          <li><strong>zcode_common_parts</strong>: 共通パーツ管理（店舗に依存しない）</li>
+          <li><strong>zcode_common_images</strong>: 共通画像管理（店舗に依存しない）</li>
+          <li><strong>zcode_individual</strong>: 店舗ごとのページ・個別パーツ・個別画像</li>
+        </ul>
+
+        <h3>zcode_common_parts（共通パーツ）</h3>
+        <p>すべての店舗で共有される共通パーツを管理します。</p>
+        <pre><code>CREATE TABLE zcode_common_parts (
+  id VARCHAR(50) PRIMARY KEY,
+  type VARCHAR(50) NOT NULL,
+  description TEXT,
+  parts JSON NOT NULL,
+  version INT NOT NULL DEFAULT 1,
+  is_published BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);</code></pre>
+
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>カラム名</th>
+              <th>型</th>
+              <th>NULL</th>
+              <th>説明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>id</code></td>
+              <td>VARCHAR(50)</td>
+              <td>NO</td>
+              <td>パーツタイプID（PK）</td>
+            </tr>
+            <tr>
+              <td><code>type</code></td>
+              <td>VARCHAR(50)</td>
+              <td>NO</td>
+              <td>パーツタイプ（例: <code>hero</code>, <code>features</code>）</td>
+            </tr>
+            <tr>
+              <td><code>description</code></td>
+              <td>TEXT</td>
+              <td>YES</td>
+              <td>タイプの説明</td>
+            </tr>
+            <tr>
+              <td><code>parts</code></td>
+              <td>JSON</td>
+              <td>NO</td>
+              <td>パーツ配列（<code>PartData[]</code>形式）</td>
+            </tr>
+            <tr>
+              <td><code>version</code></td>
+              <td>INT</td>
+              <td>NO</td>
+              <td>バージョン番号（楽観的ロック用）</td>
+            </tr>
+            <tr>
+              <td><code>is_published</code></td>
+              <td>BOOLEAN</td>
+              <td>NO</td>
+              <td>公開フラグ</td>
+            </tr>
+            <tr>
+              <td><code>created_at</code></td>
+              <td>TIMESTAMP</td>
+              <td>NO</td>
+              <td>作成日時</td>
+            </tr>
+            <tr>
+              <td><code>updated_at</code></td>
+              <td>TIMESTAMP</td>
+              <td>NO</td>
+              <td>更新日時</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>zcode_common_images（共通画像）</h3>
+        <p>すべての店舗で共有される共通画像を管理します。</p>
+        <pre><code>CREATE TABLE zcode_common_images (
+  id VARCHAR(50) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  url TEXT NOT NULL,
+  mime_type VARCHAR(50) NOT NULL,
+  needs_upload BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);</code></pre>
+
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>カラム名</th>
+              <th>型</th>
+              <th>NULL</th>
+              <th>説明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>id</code></td>
+              <td>VARCHAR(50)</td>
+              <td>NO</td>
+              <td>画像ID（PK）</td>
+            </tr>
+            <tr>
+              <td><code>name</code></td>
+              <td>VARCHAR(255)</td>
+              <td>NO</td>
+              <td>画像名</td>
+            </tr>
+            <tr>
+              <td><code>url</code></td>
+              <td>TEXT</td>
+              <td>NO</td>
+              <td>画像URL（base64の場合は<code>data:image/...</code>形式）</td>
+            </tr>
+            <tr>
+              <td><code>mime_type</code></td>
+              <td>VARCHAR(50)</td>
+              <td>NO</td>
+              <td>MIMEタイプ（例: <code>image/jpeg</code>, <code>image/png</code>）</td>
+            </tr>
+            <tr>
+              <td><code>needs_upload</code></td>
+              <td>BOOLEAN</td>
+              <td>NO</td>
+              <td>
+                アップロード要否（<code>true</code>の場合、バックエンドでアップロード処理が必要）
+              </td>
+            </tr>
+            <tr>
+              <td><code>created_at</code></td>
+              <td>TIMESTAMP</td>
+              <td>NO</td>
+              <td>作成日時</td>
+            </tr>
+            <tr>
+              <td><code>updated_at</code></td>
+              <td>TIMESTAMP</td>
+              <td>NO</td>
+              <td>更新日時</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>zcode_individual（店舗ごとの個別データ）</h3>
+        <p>店舗ごとのページ、個別パーツ、個別画像を管理します。</p>
+        <pre><code>CREATE TABLE zcode_individual (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  data_type ENUM('page', 'parts', 'images') NOT NULL,
+  content JSON NOT NULL,
+  version INT NOT NULL DEFAULT 1,
+  status ENUM('draft', 'published', 'archived') NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_type_status (user_id, data_type, status)
+);</code></pre>
+
+        <table class="docs-table">
+          <thead>
+            <tr>
+              <th>カラム名</th>
+              <th>型</th>
+              <th>NULL</th>
+              <th>説明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>id</code></td>
+              <td>BIGINT</td>
+              <td>NO</td>
+              <td>レコードID（PK, AUTO_INCREMENT）</td>
+            </tr>
+            <tr>
+              <td><code>user_id</code></td>
+              <td>BIGINT</td>
+              <td>NO</td>
+              <td>店舗ID（外部キー）</td>
+            </tr>
+            <tr>
+              <td><code>data_type</code></td>
+              <td>ENUM</td>
+              <td>NO</td>
+              <td>データ種別（<code>page</code>, <code>parts</code>, <code>images</code>）</td>
+            </tr>
+            <tr>
+              <td><code>content</code></td>
+              <td>JSON</td>
+              <td>NO</td>
+              <td>
+                データ内容（<code>ComponentData[]</code>, <code>TypeData[]</code>,
+                <code>ImageData[]</code>形式）
+              </td>
+            </tr>
+            <tr>
+              <td><code>version</code></td>
+              <td>INT</td>
+              <td>NO</td>
+              <td>バージョン番号（楽観的ロック用）</td>
+            </tr>
+            <tr>
+              <td><code>status</code></td>
+              <td>ENUM</td>
+              <td>NO</td>
+              <td>
+                ステータス（<code>draft</code>: 下書き, <code>published</code>: 公開,
+                <code>archived</code>: アーカイブ）
+              </td>
+            </tr>
+            <tr>
+              <td><code>created_at</code></td>
+              <td>TIMESTAMP</td>
+              <td>NO</td>
+              <td>作成日時</td>
+            </tr>
+            <tr>
+              <td><code>updated_at</code></td>
+              <td>TIMESTAMP</td>
+              <td>NO</td>
+              <td>更新日時</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>データ例</h3>
+        <h4>zcode_individual のデータ例</h4>
+        <pre><code>-- 店舗1（user_id=1）のページデータ（下書き）
+INSERT INTO zcode_individual (user_id, data_type, content, status) VALUES (
+  1,
+  'page',
+  '[{"id": "hero-1", "part_id": "zcode-part-1", "title": "店舗1のタイトル", ...}]',
+  'draft'
+);
+
+-- 店舗1（user_id=1）のページデータ（公開版）
+INSERT INTO zcode_individual (user_id, data_type, content, status) VALUES (
+  1,
+  'page',
+  '[{"id": "hero-1", "part_id": "zcode-part-1", "title": "店舗1のタイトル", ...}]',
+  'published'
+);
+
+-- 店舗1（user_id=1）の個別パーツデータ
+INSERT INTO zcode_individual (user_id, data_type, content, status) VALUES (
+  1,
+  'parts',
+  '[{"id": "zcode-part-12", "type": "cta", "description": "店舗専用のCTA", ...}]',
+  'published'
+);
+
+-- 店舗1（user_id=1）の個別画像データ
+INSERT INTO zcode_individual (user_id, data_type, content, status) VALUES (
+  1,
+  'images',
+  '[{"id": "img-ind-1", "name": "店舗専用画像", "url": "/images/store1-hero.jpg", ...}]',
+  'published'
+);</code></pre>
+
+        <h3>クエリ例</h3>
+        <h4>店舗の公開ページデータを取得</h4>
+        <pre><code>SELECT content
+FROM zcode_individual
+WHERE user_id = 1
+  AND data_type = 'page'
+  AND status = 'published'
+LIMIT 1;</code></pre>
+
+        <h4>店舗の下書きページデータを取得</h4>
+        <pre><code>SELECT content
+FROM zcode_individual
+WHERE user_id = 1
+  AND data_type = 'page'
+  AND status = 'draft'
+LIMIT 1;</code></pre>
+
+        <h4>共通パーツを取得</h4>
+        <pre><code>SELECT parts
+FROM zcode_common_parts
+WHERE is_published = TRUE;</code></pre>
+
+        <h3>設計の特徴</h3>
+        <ul>
+          <li>
+            <strong>共通データの一元管理</strong>:
+            共通パーツと共通画像は1箇所で管理され、すべての店舗で共有されます
+          </li>
+          <li>
+            <strong>個別データの統合管理</strong>:
+            店舗ごとのページ、個別パーツ、個別画像を1つのテーブルで管理します
+          </li>
+          <li>
+            <strong>ステータス管理</strong>:
+            下書き・公開・アーカイブを1テーブルで管理できます（1店舗あたり最大9レコード: 3種別 ×
+            3ステータス）
+          </li>
+          <li>
+            <strong>楽観的ロック</strong>:
+            <code>version</code>カラムを使用して同時更新の競合を防ぎます
+          </li>
+          <li>
+            <strong>スケーラビリティ</strong>:
+            200店舗規模でも問題なく動作します（インデックス<code>idx_user_type_status</code>が有効）
+          </li>
+        </ul>
+
+        <h3>注意事項</h3>
+        <ul>
+          <li>
+            <code>content</code
+            >カラムは<code>JSON</code>型または<code>LONGTEXT</code>型を使用してください（データ量が多い場合）
+          </li>
+          <li>
+            MySQLの場合、<code>JSON</code>型は最大1GBですが、実用的には数MB程度を目安にしてください
+          </li>
+          <li>PostgreSQLの場合、<code>JSONB</code>型を使用すると検索パフォーマンスが向上します</li>
+          <li>更新時は<code>version</code>カラムをチェックして楽観的ロックを実装してください</li>
+        </ul>
+
+        <h2 id="save-request">保存リクエスト</h2>
+        <p>保存ボタンをクリックすると、<code>save-request</code>イベントが発火します。</p>
+
+        <h3>イベントの受け取り方</h3>
+        <pre><code>const cms = document.getElementById('cms');
+
+cms.addEventListener('save-request', (event) => {
+  const { target, source, data } = event.detail;
+
+  // target: 'page' | 'parts-common' | 'parts-individual' | 'images-common' | 'images-individual'
+  // source: 'cms' | 'editor'
+  // data: 保存対象のデータ
+
+  // サーバーに送信
+  fetch('/api/zero-code/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target, source, data })
+  });
+});</code></pre>
+
+        <h3>画像のアップロード</h3>
+        <p>
+          <code>target</code
+          >が<code>images-common</code>または<code>images-individual</code>の場合、<code
+            >needsUpload: true</code
+          >の画像をアップロード処理してください。
+        </p>
+        <pre><code>if (target.startsWith('images-')) {
+  const imagesToUpload = data.filter(img => img.needsUpload === true);
+
+  for (const image of imagesToUpload) {
+    // base64データをデコード
+    const base64Data = image.url.replace(/^data:image\/\w+;base64,/, '');
+    const buffer = Buffer.from(base64Data, 'base64');
+
+    // S3などにアップロード
+    // アップロード後、image.urlを更新し、needsUploadをfalseに設定
+  }
+}</code></pre>
+
+        <h2 id="security">セキュリティ</h2>
+        <div class="docs-warning">
+          <p>
+            <strong>重要:</strong>
+            ZeroCode.jsはフロントエンドライブラリのため、クライアント側での完全なセキュリティ保証はできません。サーバー側での検証を必ず実装してください。
+          </p>
+        </div>
+
+        <h3>必須実装事項</h3>
+
+        <h4>1. サーバー側でのデータ検証（必須）</h4>
+        <ul>
+          <li>すべてのデータをサーバー側で検証してください</li>
+          <li>
+            パーツテンプレート（<code>part.body</code>）が信頼できるソースからのみ来ることを確認してください
+          </li>
+          <li>
+            <code>save-request</code
+            >イベントの<code>source</code>フィールドを確認し、CMSからのパーツデータ保存を拒否してください
+          </li>
+        </ul>
+
+        <h4>2. 認証・認可</h4>
+        <ul>
+          <li>パーツデータの変更は認証されたユーザーのみ許可してください</li>
+          <li>ロールベースアクセス制御を実装してください</li>
+          <li>CMS（<code>source: 'cms'</code>）からのパーツデータ保存を拒否してください</li>
+        </ul>
+
+        <h4>3. 属性値のセキュリティ</h4>
+        <ul>
+          <li>
+            URL属性（<code>href</code>, <code>src</code>,
+            <code>action</code>）の検証を実装してください
+          </li>
+          <li>
+            <code>style</code>属性にユーザー入力を直接設定する場合は、サーバー側での検証を推奨します
+          </li>
+          <li>基本的なエスケープ処理が適用されますが、サーバー側での追加検証を推奨します</li>
+        </ul>
+
+        <h4>4. パーツテンプレートの管理</h4>
+        <ul>
+          <li>パーツテンプレートは信頼できるソースからのみ受け入れてください</li>
+          <li>サーバー側でテンプレートの妥当性を検証してください</li>
+        </ul>
+
+        <h3>実装例</h3>
+        <pre><code>// Node.js/Express の例
+app.post('/api/zero-code/save', authenticate, (req, res) => {
+  const { target, source, data } = req.body;
+
+  // 送信元の検証
+  if (source === 'cms' && target.startsWith('parts-')) {
+    return res.status(403).json({
+      error: 'CMSからのパーツ保存は拒否されました'
+    });
+  }
+
+  // データ構造の検証
+  if (!validateDataStructure(data)) {
+    return res.status(400).json({
+      error: '無効なデータです'
+    });
+  }
+
+  // パーツテンプレートの検証
+  if (target.startsWith('parts-')) {
+    if (!validatePartTemplate(data)) {
+      return res.status(400).json({
+        error: '無効なテンプレートです'
+      });
+    }
+  }
+
+  // 画像アップロード処理
+  if (target.startsWith('images-')) {
+    const imagesToUpload = data.filter(img => img.needsUpload === true);
+    for (const image of imagesToUpload) {
+      // アップロード処理
+    }
+  }
+
+  // 保存処理
+  // ...
+
+  res.json({ success: true });
+});</code></pre>
+
+        <h3>画像アップロードのセキュリティ</h3>
+        <ul>
+          <li><code>needsUpload: true</code>の画像のみアップロード処理を行ってください</li>
+          <li>MIMEタイプ（<code>mimeType</code>）の検証を実装してください</li>
+          <li>ファイルサイズの制限を設定してください</li>
+          <li>ファイル名のサニタイズを実装してください</li>
+        </ul>
+      </main>
+    </div>
+
+    <script>
+      // サイドバーのアクティブリンクを更新
+      document.addEventListener('DOMContentLoaded', function () {
+        const links = document.querySelectorAll('.docs-nav-link');
+        const sections = document.querySelectorAll('h2[id], h3[id]');
+
+        function updateActiveLink() {
+          let current = '';
+          sections.forEach((section) => {
+            const rect = section.getBoundingClientRect();
+            if (rect.top <= 100) {
+              current = section.getAttribute('id');
+            }
+          });
+
+          links.forEach((link) => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + current) {
+              link.classList.add('active');
+            }
+          });
+        }
+
+        window.addEventListener('scroll', updateActiveLink);
+        updateActiveLink();
+
+        // スムーススクロール
+        links.forEach((link) => {
+          link.addEventListener('click', function (e) {
+            const href = this.getAttribute('href');
+            if (href.startsWith('#')) {
+              e.preventDefault();
+              const target = document.querySelector(href);
+              if (target) {
+                const offset = 80;
+                const targetPosition = target.offsetTop - offset;
+                window.scrollTo({
+                  top: targetPosition,
+                  behavior: 'smooth'
+                });
+              }
+            }
+          });
+        });
+      });
+    </script>
+
+    <!-- フッター（共通） -->
+    <div id="footer-placeholder"></div>
+
+    <!-- 共通ヘッダー・フッター読み込み -->
+    <script src="./common-header-footer.js"></script>
+  </body>
+</html>

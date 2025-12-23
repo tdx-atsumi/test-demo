@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZeroCodeEditor - Test</title>
+
+    <!-- 共通CSS（リセットCSS含む） -->
+    <link rel="stylesheet" href="./css/common.css" />
+    <!-- ZeroCode UI CSS（CMS/Editor用） -->
+    <link rel="stylesheet" href="./dist/style.css" />
+    <!-- ページ専用CSS -->
+    <link rel="stylesheet" href="./css/page.css" />
+    <!-- サンプルデータ用CSS -->
+    <link rel="stylesheet" href="./css/sample.css" />
+  </head>
+  <body>
+    <div class="l-header l-header--dev">
+      <h1>ZeroCodeEditor - エンジニア用管理画面テスト</h1>
+      <p>全機能付き（編集、パーツ管理、画像管理）</p>
+    </div>
+
+    <div class="l-container">
+      <zcode-editor id="test-dev" locale="ja">
+        <!-- 共通CSS（リセットCSS含む） -->
+        <link slot="css" rel="stylesheet" href="./css/common.css" />
+        <!-- ページ専用CSS -->
+        <link slot="css" rel="stylesheet" href="./css/page.css" />
+        <!-- サンプルデータ用CSS -->
+        <link slot="css" rel="stylesheet" href="./css/sample.css" />
+        <!-- Scriptスロット（jQueryとアコーディオン） -->
+        <script
+          slot="script"
+          src="https://code.jquery.com/jquery-3.7.1.min.js"
+          integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
+          crossorigin="anonymous"
+        ></script>
+        <script slot="script" src="./js/accordion.js"></script>
+      </zcode-editor>
+    </div>
+
+    <div class="l-footer l-footer--dev">
+      <h1>ZeroCodeEditor - エンジニア用管理画面テスト</h1>
+      <p>全機能付き（編集、パーツ管理、画像管理）</p>
+    </div>
+
+    <!-- 共通JavaScript -->
+    <script src="./js/common.js"></script>
+    <!-- メインスクリプト -->
+    <script type="module" src="./dist/zerocode.es.js"></script>
+
+    <script>
+      let cms = null;
+
+      async function init() {
+        await waitForCMS();
+        setTimeout(() => {
+          cms = document.getElementById('test-dev');
+          if (cms) {
+            // セッションストレージからデータを読み込んで適用
+            const data = ZeroCodeCommon.StorageManager.loadData();
+            if (data.page.length === 0) {
+              // データがない場合はサンプルデータを読み込む
+              ZeroCodeCommon.StorageManager.saveSampleData();
+            }
+            ZeroCodeCommon.StorageManager.applyToComponent('test-dev');
+
+            // コンテンツ更新イベントを発火（動的コンテンツ用フック）
+            const event = new CustomEvent('cms-content-updated');
+            window.dispatchEvent(event);
+            if (typeof jQuery !== 'undefined') {
+              jQuery(document).trigger('cms-content-updated');
+            }
+          }
+        }, 100);
+      }
+
+      function waitForCMS() {
+        return new Promise((resolve) => {
+          if (customElements.get('zcode-editor')) {
+            resolve();
+          } else {
+            customElements.whenDefined('zcode-editor').then(resolve);
+          }
+        });
+      }
+
+      // 保存ボタンはZeroCode側で実装済み（左下固定）
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+</html>
