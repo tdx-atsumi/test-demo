@@ -1,0 +1,1 @@
+{"version":3,"file":"web-component.d.ts","sourceRoot":"","sources":["../src/web-component.ts"],"names":[],"mappings":"AAGA;;;GAGG;AACH,cAAM,kBAAmB,SAAQ,WAAW;IAC1C,OAAO,CAAC,GAAG,CAAoB;;IAO/B,iBAAiB;IAwBjB,oBAAoB;IASpB,MAAM,KAAK,kBAAkB,aAW5B;IAED,wBAAwB,CAAC,KAAK,EAAE,MAAM,EAAE,QAAQ,EAAE,MAAM,EAAE,QAAQ,EAAE,MAAM;CAO3E;AAOD,OAAO,EAAE,kBAAkB,EAAE,CAAC"}

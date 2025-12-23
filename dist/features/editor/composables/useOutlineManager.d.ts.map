@@ -1,0 +1,1 @@
+{"version":3,"file":"useOutlineManager.d.ts","sourceRoot":"","sources":["../../../../src/features/editor/composables/useOutlineManager.ts"],"names":[],"mappings":"AAcA,wBAAgB,gBAAgB,CAAC,OAAO,EAAE,WAAW,EAAE,IAAI,EAAE,MAAM,QAclE;AAGD,wBAAgB,mBAAmB,CAAC,OAAO,EAAE,WAAW,QAWvD;AAGD,wBAAgB,eAAe,CAAC,OAAO,EAAE,WAAW,EAAE,IAAI,EAAE,MAAM,QAIjE;AAGD,wBAAgB,kBAAkB,CAAC,OAAO,EAAE,WAAW,QAGtD"}
